@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mayordomía Financiera Cristiana</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+        
+        .container { max-width: 700px; margin: 0 auto; padding: 1.5rem 1rem; }
+        
+        .header { 
+            background: linear-gradient(135deg, #032451 0%, #1a4d7a 100%);
+            color: white;
+            padding: 2rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header h1 { font-size: 28px; font-weight: 600; margin-bottom: 0.5rem; }
+        .header p { font-size: 14px; color: rgba(255,255,255,0.9); }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin: 1rem 0 2rem;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #c8a96e;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+        
+        .modules { display: flex; flex-direction: column; gap: 1rem; }
+        
+        .module {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .module:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .module.completed {
+            border-color: #c8a96e;
+            background: rgba(200, 169, 110, 0.02);
+        }
+        
+        .module-header {
+            background: #f2e9df;
+            padding: 1rem 1.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.2s;
+        }
+        
+        .module-header:hover {
+            background: #e8dcc8;
+        }
+        
+        .module.completed .module-header {
+            background: #fce1e1;
+        }
+        
+        .module-header-content {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            gap: 0.75rem;
+        }
+        
+        .module-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: #c8a96e;
+            color: white;
+            border-radius: 50%;
+            font-size: 13px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        
+        .module.completed .module-number {
+            background: #32CD32;
+            font-size: 16px;
+        }
+        
+        .module-title {
+            font-weight: 600;
+            color: #032451;
+            font-size: 15px;
+            flex: 1;
+        }
+        
+        .toggle-icon {
+            font-size: 18px;
+            color: #032451;
+            transition: transform 0.3s;
+            flex-shrink: 0;
+        }
+        
+        .module.expanded .toggle-icon {
+            transform: rotate(180deg);
+        }
+        
+        .module-content {
+            display: none;
+            padding: 1.5rem 1.25rem;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .module.expanded .module-content {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .principle-text { 
+            font-size: 14px;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+        
+        .scripture {
+            background: rgba(200, 169, 110, 0.1);
+            border-left: 4px solid #c8a96e;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #032451;
+            font-style: italic;
+        }
+        
+        .scripture-ref {
+            display: block;
+            font-style: normal;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            font-size: 12px;
+            color: #c8a96e;
+        }
+        
+        .theology {
+            background: rgba(244, 198, 207, 0.15);
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-size: 14px;
+            color: #333;
+            line-height: 1.8;
+        }
+        
+        .theology strong { color: #032451; font-weight: 600; }
+        
+        .questions {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .questions h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #032451;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .question-item {
+            font-size: 13px;
+            color: #333;
+            margin: 0.75rem 0;
+            padding-left: 1rem;
+            border-left: 2px solid #c8a96e;
+            line-height: 1.6;
+        }
+        
+        .exercise {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: rgba(252, 225, 225, 0.3);
+            border-radius: 8px;
+            border: 1px solid #fce1e1;
+        }
+        
+        .exercise h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #032451;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .exercise-desc {
+            font-size: 13px;
+            color: #333;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 13px;
+            resize: vertical;
+            min-height: 100px;
+            background: white;
+            color: #333;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #c8a96e;
+            box-shadow: 0 0 0 3px rgba(200, 169, 110, 0.1);
+        }
+        
+        button {
+            background: #032451;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.25rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin-top: 0.75rem;
+        }
+        
+        button:hover {
+            background: #1a4d7a;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .complete-btn {
+            background: #32CD32;
+            margin-top: 1rem;
+            width: 100%;
+        }
+        
+        .complete-btn:hover {
+            background: #2cb42c;
+        }
+        
+        .quiz-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #f2e9df;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .quiz-section h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #032451;
+            margin-bottom: 1rem;
+        }
+        
+        .quiz-section p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+        
+        .quiz-item {
+            margin-bottom: 1.5rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        .quiz-item h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #032451;
+            margin-bottom: 0.75rem;
+        }
+        
+        .quiz-item label {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            cursor: pointer;
+            font-size: 13px;
+            color: #333;
+            margin: 0.5rem 0;
+        }
+        
+        .quiz-item input[type="radio"] {
+            flex-shrink: 0;
+            margin-top: 3px;
+            cursor: pointer;
+        }
+        
+        .final-score {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 1.5rem;
+            border: 2px solid #c8a96e;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .final-score h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #032451;
+            margin-bottom: 0.5rem;
+        }
+        
+        .score-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: #c8a96e;
+            margin: 1rem 0;
+        }
+        
+        .score-feedback {
+            font-size: 14px;
+            color: #333;
+            margin-top: 1rem;
+            line-height: 1.6;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Mayordomía Financiera Cristiana</h1>
+            <p>Una clase avanzada sobre administración de recursos según la fe</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        
+        <div class="modules" id="modules"></div>
+        
+        <div class="quiz-section" id="quizSection" style="display: none;">
+            <h2>Evaluación Final</h2>
+            <p>Responde las siguientes preguntas para consolidar tu aprendizaje:</p>
+            <div id="quizContent"></div>
+            <button onclick="calculateScore()" style="width: 100%; margin-top: 1.5rem;">Calcular Calificación</button>
+            <div id="scoreDisplay"></div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 @cuentasconiskret • Educación Financiera Cristiana</p>
+        </div>
+    </div>
+    
+    <script>
+        const principles = [
+            {
+                title: "Todo pertenece a Dios",
+                scriptureRef: "Salmo 24:1",
+                scriptureText: "Del Señor es la tierra y todo cuanto hay en ella; del mundo y cuantos lo habitan.",
+                theology: "Este principio establece la <strong>soberanía divina absoluta</strong> sobre la creación. Reconocer que somos <strong>administradores, no propietarios</strong>, transforma nuestra relación con las finanzas de una mentalidad de posesión a una de mayordomía responsable. Teológicamente, esto rechaza el materialismo y el consumismo, reafirmando que nuestra identidad no está en lo que poseemos.",
+                reflection: [
+                    "¿Cómo cambiaría tu actitud hacia el dinero si vivieras conscientemente cada día sabiendo que todo es de Dios?",
+                    "¿Qué área de tus finanzas aún no has completamente 'entregado' a Dios? ¿Qué te lo impide?",
+                    "¿Cómo puede este principio liberarte del miedo a la escasez?"
+                ],
+                exercise: "Escribe una 'Declaración de Mayordomía' personal: identifica 3 áreas de tus finanzas y explica cómo administrarías cada una reconociendo que es de Dios, no tuya."
+            },
+            {
+                title: "Honra a Dios con las primicias",
+                scriptureRef: "Proverbios 3:9-10",
+                scriptureText: "Honra al Señor con tus riquezas y con lo mejor de tus cosechas; así tus graneros se llenarán de abundancia y tus bodegas rebosarán de vino.",
+                theology: "Las 'primicias' representan las <strong>primeras y mejores porciones</strong>, no lo que sobra. Este es un acto de <strong>priorización y confianza</strong>. Diezmar y ofrendar primero (antes de pagar deudas o ahorrar) demuestra que creemos que Dios proveerá para el resto. Teológicamente, es un acto de adoración y reconocimiento de que nuestra bendición viene de Él.",
+                reflection: [
+                    "¿Estás dando lo 'mejor' o solo lo que sobra? ¿Cuál es la diferencia en tu corazón?",
+                    "¿Cómo ha sido tu experiencia al dar prioritariamente? ¿Has visto bendición?",
+                    "¿Cómo reconcilias dar generosamente con tener responsabilidades financieras?"
+                ],
+                exercise: "Analiza tu presupuesto actual: ¿En qué orden priorizas? Crea un nuevo presupuesto donde lo primero sea honrar a Dios, y documenta cómo reorganizarías el resto."
+            },
+            {
+                title: "Evita las deudas",
+                scriptureRef: "Proverbios 22:7; Romanos 13:8",
+                scriptureText: "El que toma prestado es siervo del que presta... No tengan deudas pendientes con nadie, sino amen los unos a los otros.",
+                theology: "La deuda representa una <strong>esclavitud voluntaria</strong>. Bíblicamente, estar en deuda es estar bajo autoridad de otro. Mientras que el endeudamiento casual puede ser necesario (hipoteca), la mentalidad deudora perpetua es contraria al espíritu de libertad que Cristo ofrece. Romanos enfatiza que nuestra única deuda debe ser el amor hacia Dios y al prójimo.",
+                reflection: [
+                    "¿Cómo te sientes emocionalmente con respecto a tus deudas actuales?",
+                    "¿Hay deudas que podrías eliminar con sacrificio a corto plazo?",
+                    "¿Cuál es tu mayor miedo financiero y cómo la libertad de deuda lo aliviaría?"
+                ],
+                exercise: "Crea un 'Mapa de Libertad Financiera': lista todas tus deudas, calcula el tiempo para pagarlas, identifica una estrategia concreta y establece metas específicas de eliminación."
+            },
+            {
+                title: "Provee para tu familia",
+                scriptureRef: "1 Timoteo 5:8; Proverbios 13:22",
+                scriptureText: "Si alguien no provee para su familia... no es cristiano. El que ama a sus hijos les deja herencia; el abuelo lega su riqueza a sus nietos.",
+                theology: "Aquí vemos una <strong>teología de generaciones</strong>. No solo debemos satisfacer necesidades presentes, sino construir legados. Esto incluye educación financiera, valores morales, y recursos materiales. Es un acto de amor que se proyecta al futuro, reconociendo nuestra responsabilidad como mayordomos de una herencia que trasciende nuestras vidas.",
+                reflection: [
+                    "¿Qué legado (material, espiritual, educativo) quieres dejar a tus hijos/nietos?",
+                    "¿Estás invirtiendo en la educación financiera de tu familia?",
+                    "¿Cómo pueden tus finanzas convertirse en una enseñanza de fe para tus descendientes?"
+                ],
+                exercise: "Proyecta 20 años: ¿Dónde estarás financieramente? ¿Qué herencia práctica y espiritual habrás construido? Crea un plan concreto de educación financiera para alguien en tu familia."
+            },
+            {
+                title: "Fidelidad en lo poco y en lo mucho",
+                scriptureRef: "Lucas 16:10-12",
+                scriptureText: "El que es honrado en lo muy poco, también lo es en lo mucho; y el que es deshonrado en lo muy poco, también lo es en lo mucho.",
+                theology: "La parábola del mayordomo injusto nos enseña que Dios <strong>evalúa nuestro carácter mediante la fidelidad</strong>. No es la cantidad de dinero lo que importa, sino cómo lo administramos. Esta es una lección de <strong>integridad y responsabilidad</strong> que trasciende las finanzas: es sobre quiénes somos.",
+                reflection: [
+                    "¿Eres igual de cuidadoso con $10 que con $10,000?",
+                    "¿Hay áreas donde 'ajustas' la verdad porque el dinero es pequeño? ¿Cómo te hace sentir eso?",
+                    "¿Cómo define Dios el éxito financiero diferente a cómo lo define el mundo?"
+                ],
+                exercise: "Auditoría de integridad: Revisa tus últimas 10 transacciones. ¿Fueron todas honestas y responsables? ¿Hay gastos que esconderías de alguien? Reflexiona sobre qué dice esto de tu carácter."
+            },
+            {
+                title: "Busca primero el reino de Dios",
+                scriptureRef: "Mateo 6:33",
+                scriptureText: "Busquen primeramente el reino de Dios y su justicia, y todas estas cosas les serán añadidas.",
+                theology: "Este es el <strong>principio de las prioridades reordenadas</strong>. Jesús enseña que cuando alineamos nuestras vidas con el reino (justicia, compasión, fe), la provisión viene como consecuencia. No es transaccional (hago X, Dios me da Y), sino una realineación de valores que produce bendición. Es una invitación a confiar en lugar de controlar.",
+                reflection: [
+                    "¿Cómo definiría 'justicia' en el contexto de tus decisiones financieras?",
+                    "¿A quién estas sirviendo realmente con tu dinero: a Dios o al dinero?",
+                    "¿Hay injusticias que tu dinero podría ayudar a remediar?"
+                ],
+                exercise: "Sueño del reino: Imagina cómo podrían usarse tus finanzas si tu única prioridad fuera el reino de Dios. ¿Qué cambiarías? ¿Qué causa o necesidad te llamaría? Documenta una visión concreta."
+            },
+            {
+                title: "No ames al dinero",
+                scriptureRef: "1 Timoteo 6:10; Éxodo 20:17",
+                scriptureText: "La raíz de todo mal es el amor al dinero... No codiciarás la casa de tu prójimo, ni su criado, ni su siervo, ni su buey, ni su asno, ni nada que le pertenezca.",
+                theology: "Este principio expone la <strong>raíz espiritual del problema</strong>: no el dinero en sí, sino la idolatría del dinero. La avaricia es una forma de adoración falsa que promete seguridad y significado que solo Dios puede dar. La envidia es un síntoma de que hemos permitido que el dinero defina nuestro valor. Este es un llamado a la liberación espiritual.",
+                reflection: [
+                    "¿En qué momentos sientes que tu valor personal depende de tu riqueza o posesiones?",
+                    "¿Cuándo más has sentido envidia? ¿Qué crees que revela eso sobre tus valores?",
+                    "¿Cómo podría desarrollar contentamiento genuino sin conformismo?"
+                ],
+                exercise: "Examen de ídolos: Identifica 3 cosas que deseas apasionadamente. Para cada una, pregúntate: ¿Qué necesidad emocional o espiritual espero que satisfaga? ¿Solo Dios puede satisfacerla realmente? Escribe una reflexión teológica."
+            }
+        ];
+        
+        const quizData = [
+            {
+                question: "¿Cuál es la implicación teológica más profunda de reconocer que todo pertenece a Dios?",
+                options: [
+                    "Que podemos gastar menos porque no es nuestro",
+                    "Que nuestra identidad no está en lo que poseemos, somos administradores",
+                    "Que Dios nos debe bendiciones financieras"
+                ],
+                correct: 1
+            },
+            {
+                question: "En Proverbios 3:9-10, 'primicias' significa:",
+                options: [
+                    "Lo que sobra después de pagar gastos",
+                    "Las primeras y mejores porciones, un acto de priorización",
+                    "Solo lo que ganamos antes de impuestos"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué promete Romanos 13:8 realmente?",
+                options: [
+                    "Que nunca debemos pedir dinero prestado",
+                    "Que nuestra única deuda debe ser el amor hacia Dios y al prójimo",
+                    "Que si pagamos deudas, iremos al cielo"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cómo describe Lucas 16:10 la evaluación de Dios?",
+                options: [
+                    "Por el total de dinero que tenemos",
+                    "Por nuestra fidelidad en la administración, sea poco o mucho",
+                    "Por cuánto damos a la iglesia"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es la raíz del problema según 1 Timoteo 6:10?",
+                options: [
+                    "El dinero en sí es malo",
+                    "El amor al dinero, no el dinero mismo",
+                    "La pobreza es más espiritual que la riqueza"
+                ],
+                correct: 1
+            }
+        ];
+        
+        function initializeModules() {
+            const modulesContainer = document.getElementById('modules');
+            
+            principles.forEach((principle, index) => {
+                const moduleEl = document.createElement('div');
+                moduleEl.className = 'module';
+                moduleEl.innerHTML = `
+                    <div class="module-header" onclick="toggleModule(this)">
+                        <div class="module-header-content">
+                            <div class="module-number">${index + 1}</div>
+                            <div class="module-title">${principle.title}</div>
+                        </div>
+                        <span class="toggle-icon">⌄</span>
+                    </div>
+                    <div class="module-content">
+                        <div class="principle-text">${principle.title}</div>
+                        <div class="scripture">
+                            "${principle.scriptureText}"
+                            <span class="scripture-ref">${principle.scriptureRef}</span>
+                        </div>
+                        <div class="theology">
+                            <strong>Análisis Teológico:</strong><br><br>${principle.theology}
+                        </div>
+                        <div class="questions">
+                            <h4>Preguntas de Reflexión Profunda:</h4>
+                            ${principle.reflection.map(q => `<div class="question-item">• ${q}</div>`).join('')}
+                        </div>
+                        <div class="exercise">
+                            <h4>Ejercicio Práctico:</h4>
+                            <div class="exercise-desc">${principle.exercise}</div>
+                            <textarea placeholder="Escribe tu respuesta aquí..." data-module="${index}"></textarea>
+                            <button class="complete-btn" onclick="markModuleComplete(${index})">Marcar como completado</button>
+                        </div>
+                    </div>
+                `;
+                modulesContainer.appendChild(moduleEl);
+            });
+        }
+        
+        function toggleModule(header) {
+            const module = header.parentElement;
+            module.classList.toggle('expanded');
+        }
+        
+        function markModuleComplete(index) {
+            const module = document.querySelectorAll('.module')[index];
+            module.classList.add('completed');
+            updateProgress();
+            
+            const allCompleted = document.querySelectorAll('.module.completed').length === principles.length;
+            if (allCompleted) {
+                showQuiz();
+            }
+        }
+        
+        function updateProgress() {
+            const completed = document.querySelectorAll('.module.completed').length;
+            const total = principles.length;
+            const percentage = (completed / total) * 100;
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+        
+        function showQuiz() {
+            const quizSection = document.getElementById('quizSection');
+            const quizContent = document.getElementById('quizContent');
+            
+            quizContent.innerHTML = quizData.map((q, i) => `
+                <div class="quiz-item">
+                    <h4>Pregunta ${i + 1}: ${q.question}</h4>
+                    ${q.options.map((option, j) => `
+                        <label>
+                            <input type="radio" name="q${i}" value="${j}" required>
+                            <span>${option}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            `).join('');
+            
+            quizSection.style.display = 'block';
+            quizSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        function calculateScore() {
+            let correct = 0;
+            quizData.forEach((q, i) => {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selected && parseInt(selected.value) === q.correct) {
+                    correct++;
+                }
+            });
+            
+            const percentage = Math.round((correct / quizData.length) * 100);
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            
+            let message = '';
+            if (percentage === 100) {
+                message = 'Excelente. Has dominado completamente los principios de la mayordomía financiera cristiana. Felicidades por tu compromiso con aprender estos principios bíblicos.';
+            } else if (percentage >= 80) {
+                message = 'Muy bien. Demostraste una sólida comprensión teológica de estos principios. Continúa reflexionando sobre cómo aplicarlos en tu vida.';
+            } else if (percentage >= 60) {
+                message = 'Bien. Considera revisitar los módulos donde tuviste dudas para profundizar tu entendimiento.';
+            } else {
+                message = 'Repasa los módulos nuevamente para consolidar tu comprensión de estos principios teológicos fundamentales.';
+            }
+            
+            scoreDisplay.innerHTML = `
+                <div class="final-score">
+                    <h3>Tu Calificación</h3>
+                    <div class="score-number">${percentage}%</div>
+                    <div style="font-size: 14px; color: #666;">${correct} de ${quizData.length} respuestas correctas</div>
+                    <div class="score-feedback">${message}</div>
+                </div>
+            `;
+        }
+        
+        window.addEventListener('load', initializeModules);
+    </script>
+</body>
+</html>
